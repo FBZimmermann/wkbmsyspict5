@@ -1,0 +1,1278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Data, workflow, models tested and the recommended benchmark set of commercial longline CPUE indices for Northeast Arctic ling (lin.27.1-2).">
+<title>Ling Index Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+  :root{
+    color-scheme:light;
+    --ground:#eef1f0;
+    --surface:#f8faf9;
+    --sunken:#e3e8e6;
+    --ink:#16232a;
+    --ink-soft:#3d4f55;
+    --ink-mute:#6b7d80;
+    --rule:#c9d3d1;
+    --rule-soft:#dbe3e1;
+    --teal:#1f5f6b;
+    --teal-soft:#e0ecec;
+    --rust:#a8451f;
+    --rust-soft:#f6e6df;
+    --plum:#6a4c93;
+    --measure:68ch;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --ground:#0f1518;
+      --surface:#151e21;
+      --sunken:#1b262a;
+      --ink:#dfe7e5;
+      --ink-soft:#aebbb9;
+      --ink-mute:#859997;
+      --rule:#2b3a3e;
+      --rule-soft:#222f33;
+      --teal:#63b4bf;
+      --teal-soft:#16333a;
+      --rust:#e08a5f;
+      --rust-soft:#33201a;
+      --plum:#b59ad8;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --ground:#0f1518;
+    --surface:#151e21;
+    --sunken:#1b262a;
+    --ink:#dfe7e5;
+    --ink-soft:#aebbb9;
+    --ink-mute:#859997;
+    --rule:#2b3a3e;
+    --rule-soft:#222f33;
+    --teal:#63b4bf;
+    --teal-soft:#16333a;
+    --rust:#e08a5f;
+    --rust-soft:#33201a;
+    --plum:#b59ad8;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--ground);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:16px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--measure);margin-left:auto;margin-right:auto;padding:0 1.4rem}
+  .bleed{max-width:1180px;margin-left:auto;margin-right:auto;padding:0 1.4rem}
+
+  header.mast{
+    border-bottom:1px solid var(--rule);
+    background:var(--surface);
+    padding:clamp(2.6rem,6vw,4.4rem) 0 clamp(1.8rem,3vw,2.4rem);
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--teal);margin:0 0 1rem;
+  }
+  h1{
+    font-family:Newsreader,Georgia,serif;
+    font-weight:500;
+    font-size:clamp(2.1rem,5.2vw,3.3rem);
+    line-height:1.1;letter-spacing:-.012em;
+    margin:0 0 .55rem;text-wrap:balance;
+  }
+  h1 em{font-style:italic;color:var(--ink-soft)}
+  .standfirst{
+    font-family:Newsreader,Georgia,serif;
+    font-size:clamp(1.06rem,2.2vw,1.28rem);
+    line-height:1.5;color:var(--ink-soft);
+    margin:0 0 1.7rem;max-width:60ch;
+  }
+  .meta{
+    display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.76rem;color:var(--ink-mute);
+    padding-top:1.1rem;border-top:1px solid var(--rule-soft);
+  }
+  .meta b{font-weight:500;color:var(--ink-soft)}
+
+  main{padding:clamp(2.4rem,5vw,3.8rem) 0 5rem}
+  section{margin-bottom:clamp(2.6rem,5vw,4rem)}
+  h2{
+    font-family:Newsreader,Georgia,serif;
+    font-weight:500;font-size:clamp(1.5rem,3vw,1.95rem);
+    line-height:1.2;letter-spacing:-.008em;
+    margin:0 0 .2rem;text-wrap:balance;
+  }
+  .h2-num{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--teal);display:block;margin-bottom:.5rem;
+  }
+  h3{
+    font-family:"IBM Plex Sans",sans-serif;
+    font-weight:600;font-size:1.02rem;line-height:1.35;
+    margin:2rem 0 .45rem;color:var(--ink);
+  }
+  p{margin:0 0 1.05rem}
+  a{color:var(--teal)}
+  code,.mono{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.86em;
+  }
+  code{background:var(--sunken);padding:.1em .34em;border-radius:2px}
+  .lede{color:var(--ink-soft);margin-bottom:1.5rem}
+  strong{font-weight:600}
+
+  figure{margin:0}
+  .figshell{
+    background:var(--surface);
+    border:1px solid var(--rule);
+    border-radius:3px;
+    padding:clamp(1rem,2.4vw,1.9rem);
+  }
+  .figscroll{overflow-x:auto}
+  .figscroll svg{display:block;min-width:840px;max-width:100%;height:auto;color:var(--ink)}
+  figcaption{
+    font-size:.83rem;line-height:1.5;color:var(--ink-mute);
+    margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--rule-soft);
+    max-width:82ch;
+  }
+  .legend{
+    display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.72rem;color:var(--ink-mute);
+    margin-top:.9rem;
+  }
+  .legend span{display:flex;align-items:center;gap:.45rem}
+  .swatch{width:22px;height:0;border-top:2px solid currentColor;display:inline-block}
+  .sw-rust{color:var(--rust)}
+  .sw-teal{color:var(--teal)}
+  .sw-plum{color:var(--plum)}
+  .sw-ink{color:var(--ink-mute)}
+  .sw-dash{border-top-style:dashed}
+  .sw-dot{border-top-style:dotted;border-top-width:3px}
+  .fill-accent{fill:var(--rust-soft)}
+  .fill-sunk{fill:var(--sunken)}
+  .c-rust{stroke:var(--rust)}
+  .c-teal{stroke:var(--teal)}
+  .c-plum{stroke:var(--plum)}
+  .c-mute{stroke:var(--ink-mute)}
+  .band{fill:var(--rust);opacity:.14}
+  .t-rust{fill:var(--rust)}
+
+  .tablewrap{overflow-x:auto;margin:1.2rem 0 .5rem}
+  table{
+    border-collapse:collapse;width:100%;
+    font-size:.88rem;min-width:540px;
+  }
+  th,td{
+    text-align:left;padding:.6rem .8rem .6rem 0;
+    border-bottom:1px solid var(--rule-soft);
+    vertical-align:top;
+  }
+  thead th{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-mute);font-weight:500;
+    border-bottom:1px solid var(--rule);
+    white-space:nowrap;
+  }
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:.8rem}
+  tbody tr:last-child td{border-bottom:none}
+  tr.pick td{background:var(--rust-soft)}
+  tr.pick td:first-child{border-left:2px solid var(--rust);padding-left:.5rem}
+  tr.dim td{color:var(--ink-mute)}
+  .src-name{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.84rem;white-space:nowrap}
+  .tnote{font-size:.83rem;color:var(--ink-mute);line-height:1.5;margin-top:.7rem}
+  .wide{width:min(1000px,calc(100vw - 2.8rem));position:relative;left:50%;transform:translateX(-50%)}
+  .wide td:first-child{min-width:15rem}
+
+  .docs{display:flex;flex-direction:column;gap:0;margin-top:1.4rem}
+  .doc{
+    display:grid;grid-template-columns:2.4rem 1fr;gap:.1rem 1rem;
+    padding:1.05rem 0;border-top:1px solid var(--rule-soft);
+  }
+  .doc:first-child{border-top:1px solid var(--rule)}
+  .doc-n{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.95rem;color:var(--teal);font-weight:500;
+    padding-top:.06rem;
+  }
+  .doc-t{font-weight:600;font-size:.98rem;margin:0}
+  .doc-f{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.76rem;color:var(--ink-mute);margin:.15rem 0 .4rem;
+  }
+  .doc-b{grid-column:2;margin:0;font-size:.93rem;color:var(--ink-soft)}
+  .tag{
+    display:inline-block;font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;
+    padding:.14em .5em;border-radius:2px;margin-left:.5rem;
+    vertical-align:.12em;
+  }
+  .tag-cand{background:var(--rust-soft);color:var(--rust)}
+  .tag-neg{background:var(--sunken);color:var(--ink-mute)}
+
+  .cand{
+    border:1px solid var(--rule);
+    background:var(--surface);
+    border-radius:3px;
+    padding:1.25rem 1.35rem;
+    margin-bottom:1.1rem;
+  }
+  .cand.lead{border-color:var(--rust);border-width:1px 1px 1px 3px}
+  .cand.second{border-left:2px solid var(--teal)}
+  .cand.third{border-left:2px solid var(--plum)}
+  .cand.split{border-left:2px dashed var(--ink-mute)}
+  .cand.split .cand-rank{color:var(--ink-mute)}
+  .cand-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:.6rem;margin-bottom:.15rem}
+  .cand-h h3{margin:0;font-size:1.05rem}
+  .cand-rank{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--rust);
+  }
+  .cand.second .cand-rank{color:var(--teal)}
+  .cand.third .cand-rank{color:var(--plum)}
+  .cand p{margin:.5rem 0 0;font-size:.94rem;color:var(--ink-soft)}
+  .cand .for-against{
+    display:grid;grid-template-columns:1fr;gap:.5rem 1.6rem;margin-top:.85rem;
+    font-size:.9rem;
+  }
+  @media(min-width:620px){.cand .for-against{grid-template-columns:1fr 1fr}}
+  .fa-h{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-mute);display:block;margin-bottom:.25rem;
+  }
+  .for-against ul{margin:0;padding-left:1.05rem}
+  .for-against li{margin-bottom:.3rem;color:var(--ink-soft)}
+  .for-against li::marker{color:var(--ink-mute)}
+  .file{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.78rem;
+    color:var(--ink-mute);margin-top:.7rem !important;
+  }
+
+  .finding{padding:1.15rem 0;border-top:1px solid var(--rule-soft)}
+  .finding:first-of-type{border-top:1px solid var(--rule)}
+  .finding h3{margin:0 0 .3rem}
+  .finding p{margin:0 0 .5rem;font-size:.95rem;color:var(--ink-soft)}
+  .finding p:last-child{margin-bottom:0}
+  .stat{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.8rem;color:var(--ink-mute);
+    display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;margin-top:.55rem;
+  }
+  .stat b{color:var(--teal);font-weight:500}
+
+  .note{
+    background:var(--surface);
+    border:1px solid var(--rule);
+    border-left:2px solid var(--rust);
+    border-radius:2px;
+    padding:1.1rem 1.25rem;
+    margin:1.4rem 0;
+    font-size:.93rem;
+  }
+  .note p{margin:0 0 .6rem}
+  .note p:last-child{margin-bottom:0}
+  .note-h{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--rust);margin-bottom:.5rem;
+  }
+  .note.quiet{border-left-color:var(--ink-mute)}
+  .note.quiet .note-h{color:var(--ink-mute)}
+
+  ul.tight,ol.tight{margin:.2rem 0 1.05rem;padding-left:1.2rem}
+  ul.tight li,ol.tight li{margin-bottom:.42rem;padding-left:.15rem}
+  ul.tight li::marker,ol.tight li::marker{color:var(--ink-mute)}
+
+  .refs{font-size:.86rem;color:var(--ink-soft)}
+  .refs li{margin-bottom:.5rem}
+
+  footer{
+    border-top:1px solid var(--rule);
+    padding:1.8rem 0 3rem;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;
+    font-size:.75rem;color:var(--ink-mute);
+  }
+  @media (max-width:640px){
+    .doc{grid-template-columns:1.8rem 1fr}
+    body{font-size:15px}
+  }
+</style>
+
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <p class="eyebrow">ICES WGDEEP &middot; lin.27.1-2 &middot; category 3 &middot; benchmark preparation</p>
+    <h1>Rebuilding the ling CPUE index</h1>
+    <p class="standfirst">
+      Fisheries-dependent data, the models tested and the commercial longline indices
+      proposed for the benchmark of Northeast Arctic ling (<em>Molva molva</em>) in ICES
+      Subareas 1&ndash;2. The central requirement is one index that spans the old and the
+      new data consistently.
+    </p>
+    <div class="meta">
+      <span><b>Project</b> ling-ers-index</span>
+      <span><b>Consumer</b> WGDEEP surplus-production assessment</span>
+      <span><b>Coverage</b> 2000&ndash;2025</span>
+      <span><b>Author</b> Fabian Zimmermann, IMR</span>
+      <span><b>Status</b> 7 Dec 2026 (main index decided; all sdmTMB series with depth)</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="wrap">
+  <h2><span class="h2-num">Position</span>Where this stands</h2>
+  <p class="lede">
+    The stock is assessed by ICES WGDEEP as category 3 with a surplus-production model that
+    reads a total catch series, a model-based survey biomass index and a commercial CPUE
+    index. This project produces the commercial one, from the Norwegian longline fishery.
+    Longline is only part of the fishery: it landed 49% of the Norwegian ling catch in these
+    subareas in 2000&ndash;2014 and 42% in 2015&ndash;2025, and gillnet, for which no index is
+    possible, now lands more (45% and 52%).
+  </p>
+  <p>
+    The index used in the assessment until now (WGDEEP 2025, <a href="https://standardgraphs.ices.dk/ViewCharts.aspx?key=20918">ICES SAG, assessment key 20918</a>; kg per 1000 hooks, 2000&ndash;2024) is a GLM on a subset of the cooperating-vessel data: the sets in which ling was more than 30% of the catch. It correlates 0.90 with A over 2000&ndash;2024 (0.96 before 2011, 0.70 from 2011) and is the baseline line in the deck. The 2025 exploration (a positive-catch Gamma GLMM on that Ling &gt;30% subset before 2011
+    and declared-target direct-ERS sets after) was a first trial, not a benchmark. It is kept
+    as a comparison line only. Everything has since been rebuilt from the raw sources on the
+    IMR terminal server, and the models below were run on the complete data.
+  </p>
+  <p>
+    <strong>Update, 6 Dec 2026: the proposed main index</strong> is a census splice without composition axes: the sdmTMB model of B with GEBCO depth and an IID spatio-temporal field instead of the axes PC1&ndash;PC4 (series <code>B_main</code>). The same model with PC1&ndash;PC4 is kept as the alternative (<code>B_main_pc</code>). The axes are left out because in 2010, next to the join, they respond to incomplete species records rather than to targeting. The earlier recommendation below is kept as the record; A, B and C stay in the delivery file as earlier candidates.
+  </p>
+  <p>
+    <strong>The earlier recommendation</strong>, the same as for tusk: take three 2000&ndash;2025 series to the benchmark,
+    with the zero-inclusive spatio-temporal sdmTMB index spliced across the 2010/2011 change of
+    source as the primary candidate (A). All sdmTMB candidates carry a vessel
+    random intercept with one id per vessel in both eras, as the GLMMs do, and every logbook model frame keeps sets of at least 10 000 hooks (rerun 30 Nov&ndash;2 Dec 2026); since 3 Dec 2026 they also carry a vessel &times; year intercept, so that the sets of one vessel in one year are not treated as independent and the standard errors reflect the number of vessel-years, and PC4 enters as a linear term because its smooth collapsed to a straight line in every fit. Since 6 Dec 2026 every sdmTMB series also carries a smooth of GEBCO depth; the numbers below are from those fits. Unlike tusk, A, B and C change more from 2010 to 2011 than in a typical year (A 1.5&times;, B 1.1&times;, C 3.1&times;; A28 0.2&times;), but from 2009 to 2011 by no more than about a typical two-year change (0.0&ndash;1.2&times;): the excess sits mostly in 2010, a year with 9 cooperating vessels, not in a shift of level between the sources. The step therefore does not rank the candidates; A is preferred because it matches the two eras on the share of empty sets and integrates over the same fixed cells in both. B and C test the two choices it rests on:
+    which vessels represent the fishery after 2011, and whether a spatial model is needed. Two
+    split versions, which give the assessment the old and the new data as separate series with
+    their own catchability, are lower-priority alternatives. <strong>A28</strong>, A restricted to
+    vessels of known length of at least 28&nbsp;m (an earlier selection rule), is the production
+    alternative to A. All seven series and A28 are written
+    with bias-corrected (sdmTMB) or delta-method (GLMM) standard errors in
+    <code>data/indices/Ling_benchmark_indices.csv</code>.
+  </p>
+</section>
+
+
+<section class="bleed">
+  <figure class="figshell">
+    <div class="figscroll">
+      <svg viewBox="0 76 1120 690" role="img" aria-label="Four-level schematic of the ling CPUE pipeline. Five data sources feed three processing stages and seven model families. The spliced spatio-temporal sdmTMB index (candidates A and B) and the zero-inclusive Tweedie GLMM with targeting covariates (candidate C) lead to the proposed benchmark set. The 2025 trial Gamma GLMM is kept as a reference; the ERS-only sdmTMB index, the tinyVAST joint model and a gillnet index are not proposed.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" fill="currentColor"/>
+          </marker>
+          <marker id="ar-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 9 5 L 0 9 z" class="t-rust"/>
+          </marker>
+        </defs>
+
+        <g font-family="IBM Plex Mono, monospace" font-size="10.5" letter-spacing="1.1" fill="currentColor" opacity=".5">
+          <text x="14" y="143">1 SOURCES</text>
+          <text x="14" y="241">2 PROCESSING</text>
+          <text x="14" y="411">3 MODELS</text>
+          <text x="14" y="644">4 OUTCOME</text>
+        </g>
+        <g stroke="currentColor" opacity=".13">
+          <line x1="14" y1="86" x2="1106" y2="86"/>
+          <line x1="14" y1="196" x2="120" y2="196"/>
+          <line x1="14" y1="292" x2="120" y2="292"/>
+          <line x1="14" y1="516" x2="120" y2="516"/>
+        </g>
+
+        <!-- LEVEL 1 : SOURCES -->
+        <g font-family="IBM Plex Sans, sans-serif">
+          <g>
+            <rect x="130" y="104" width="180" height="70" rx="2" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+            <text x="142" y="126" font-size="12" font-weight="600" fill="currentColor" opacity=".8">Sales notes (LSS)</text>
+            <text x="142" y="145" font-size="10.5" fill="currentColor" opacity=".6">2000&ndash;2025 &middot; all gears</text>
+            <text x="142" y="161" font-size="10.5" fill="currentColor" opacity=".6">context, no effort</text>
+          </g>
+          <g>
+            <rect x="324" y="104" width="180" height="70" rx="2" fill="none" class="c-rust" stroke-width="1.8"/>
+            <text x="336" y="126" font-size="12" font-weight="600" class="t-rust">Cooperating-vessel station files</text>
+            <text x="336" y="145" font-size="10.5" fill="currentColor" opacity=".75">2000&ndash;2010 &middot; hooks, position</text>
+            <text x="336" y="161" font-size="10.5" fill="currentColor" opacity=".75">composition + zero sets</text>
+          </g>
+          <g>
+            <rect x="518" y="104" width="180" height="70" rx="2" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".38"/>
+            <text x="530" y="126" font-size="12" font-weight="600" fill="currentColor" opacity=".65">Ling &gt;30% subset</text>
+            <text x="530" y="145" font-size="10.5" fill="currentColor" opacity=".5">of cooperating vessels &middot; 2000&ndash;2023</text>
+            <text x="530" y="161" font-size="10.5" fill="currentColor" opacity=".5">official GLM index &middot; 2025 trial</text>
+          </g>
+          <g>
+            <rect x="712" y="104" width="180" height="70" rx="2" fill="none" class="c-rust" stroke-width="1.8"/>
+            <text x="724" y="126" font-size="12" font-weight="600" class="t-rust">Direct ERS logbooks</text>
+            <text x="724" y="145" font-size="10.5" fill="currentColor" opacity=".75">2011&ndash; &middot; haul level</text>
+            <text x="724" y="161" font-size="10.5" fill="currentColor" opacity=".75">position, hooks, species</text>
+          </g>
+          <g>
+            <rect x="906" y="104" width="180" height="70" rx="2" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".35"/>
+            <text x="918" y="126" font-size="12" font-weight="600" fill="currentColor" opacity=".62">Aggregated logbooks</text>
+            <text x="918" y="145" font-size="10.5" fill="currentColor" opacity=".48">pre-ERS paper records</text>
+            <text x="918" y="161" font-size="10.5" fill="currentColor" opacity=".48">hauls + days, no hooks</text>
+          </g>
+        </g>
+
+        <g stroke="currentColor" fill="none" opacity=".35" marker-end="url(#ar)" stroke-width="1">
+          <path d="M220 174 L220 206"/>
+        </g>
+        <g stroke="currentColor" fill="none" opacity=".22" marker-end="url(#ar)" stroke-width="1" stroke-dasharray="3 3">
+          <path d="M608 174 L608 206"/>
+        </g>
+        <g fill="none" class="c-rust" marker-end="url(#ar-r)" stroke-width="1.8">
+          <path d="M414 174 L414 206"/>
+          <path d="M802 174 L802 206"/>
+        </g>
+
+        <!-- LEVEL 2 : PROCESSING -->
+        <g font-family="IBM Plex Sans, sans-serif">
+          <g>
+            <rect x="130" y="206" width="286" height="62" rx="2" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+            <text x="142" y="228" font-size="12" font-weight="600" fill="currentColor">Repair &amp; harmonize</text>
+            <text x="142" y="246" font-size="10.5" fill="currentColor" opacity=".65">gear and species groups, g/kg unit trap</text>
+            <text x="142" y="260" font-size="10.5" fill="currentColor" opacity=".65">in the 2010 export, vessels &ge; 15 m</text>
+          </g>
+          <g>
+            <rect x="436" y="206" width="286" height="62" rx="2" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+            <text x="448" y="228" font-size="12" font-weight="600" fill="currentColor">Area, domain &amp; fleet</text>
+            <text x="448" y="246" font-size="10.5" fill="currentColor" opacity=".65">ICES polygons; 6 main areas; supported grid;</text>
+            <text x="448" y="260" font-size="10.5" fill="currentColor" opacity=".65">core fleet: ling &ge; 35% or tusk &ge; 65% of sets</text>
+          </g>
+          <g>
+            <rect x="742" y="206" width="286" height="62" rx="2" fill="none" class="c-rust" stroke-width="1.4"/>
+            <text x="754" y="228" font-size="12" font-weight="600" class="t-rust">Composition matrix</text>
+            <text x="754" y="246" font-size="10.5" fill="currentColor" opacity=".7">&radic;proportions, ling dropped,</text>
+            <text x="754" y="260" font-size="10.5" fill="currentColor" opacity=".7">7 species groups</text>
+          </g>
+        </g>
+        <g stroke="currentColor" fill="none" opacity=".28" stroke-width="1">
+          <line x1="416" y1="237" x2="436" y2="237" marker-end="url(#ar)"/>
+          <line x1="722" y1="237" x2="742" y2="237" marker-end="url(#ar)"/>
+        </g>
+
+        <g fill="none" class="c-rust" marker-end="url(#ar-r)" stroke-width="1.8">
+          <path d="M885 268 L885 306 L254 306 L254 330"/>
+        </g>
+        <text x="266" y="300" font-family="IBM Plex Mono, monospace" font-size="9.5" class="t-rust" opacity=".9">composition &rarr; PC scores (DPC)</text>
+        <g stroke="currentColor" fill="none" opacity=".25" marker-end="url(#ar)" stroke-width="1" stroke-dasharray="3 3">
+          <path d="M560 268 L560 318 L522 318 L522 418"/>
+        </g>
+
+        <!-- LEVEL 3 : MODELS -->
+        <g font-family="IBM Plex Sans, sans-serif">
+          <g>
+            <rect x="130" y="330" width="248" height="76" rx="2" fill="none" class="c-rust" stroke-width="1.4"/>
+            <text x="142" y="352" font-size="12.5" font-weight="600" class="t-rust">Targeting ordination</text>
+            <text x="142" y="370" font-size="10.5" fill="currentColor" opacity=".72">PCA &rarr; DPC scores (best arm)</text>
+            <text x="142" y="385" font-size="10.5" fill="currentColor" opacity=".72">CLARA tactics &middot; gllvm</text>
+            <text x="142" y="400" font-size="10.5" fill="currentColor" opacity=".72">MARSS DFA (descriptive)</text>
+          </g>
+          <g>
+            <rect x="398" y="330" width="248" height="76" rx="2" fill="none" class="c-plum" stroke-width="1.8"/>
+            <text x="410" y="352" font-size="12.5" font-weight="600" fill="currentColor">Tweedie GLMM + DPC</text>
+            <text x="410" y="370" font-size="10.5" fill="currentColor" opacity=".8">zero-inclusive, vessel effect, no space</text>
+            <text x="410" y="385" font-size="10.5" fill="currentColor" opacity=".8">115 617 sets, 2000&ndash;2025 (doc 4)</text>
+            <text x="410" y="400" font-size="10.5" font-weight="600" fill="currentColor">candidate C</text>
+          </g>
+          <g>
+            <rect x="666" y="330" width="248" height="76" rx="2" class="fill-accent c-rust" stroke-width="2.2"/>
+            <text x="678" y="352" font-size="12.5" font-weight="600" class="t-rust">sdmTMB spliced 2000&ndash;2025</text>
+            <text x="678" y="370" font-size="10.5" fill="currentColor" opacity=".8">spatial + AR1 fields, Tweedie, PC1&ndash;PC4</text>
+            <text x="678" y="385" font-size="10.5" fill="currentColor" opacity=".8">fixed supported grid (doc 5)</text>
+            <text x="678" y="400" font-size="10.5" font-weight="600" class="t-rust">candidates A (core fleet) &middot; B (census)</text>
+          </g>
+
+          <g>
+            <rect x="130" y="418" width="248" height="66" rx="2" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
+            <text x="142" y="440" font-size="12" font-weight="600" fill="currentColor" opacity=".72">tinyVAST joint model</text>
+            <text x="142" y="458" font-size="10.5" fill="currentColor" opacity=".55">multispecies, 2 factors, AR1 (doc 6)</text>
+            <text x="142" y="473" font-size="10.5" fill="currentColor" opacity=".55">3 000-set subsample &middot; not a candidate</text>
+          </g>
+          <g>
+            <rect x="398" y="418" width="248" height="66" rx="2" class="fill-sunk" stroke="currentColor" stroke-width="1" opacity=".5"/>
+            <text x="410" y="440" font-size="12" font-weight="600" fill="currentColor" opacity=".72">Gamma GLMM (2025 trial)</text>
+            <text x="410" y="458" font-size="10.5" fill="currentColor" opacity=".55">declared target, positive catches</text>
+            <text x="410" y="473" font-size="10.5" fill="currentColor" opacity=".55">reference line only</text>
+          </g>
+          <g>
+            <rect x="666" y="418" width="248" height="66" rx="2" fill="none" stroke="currentColor" stroke-width="1" opacity=".45"/>
+            <text x="678" y="440" font-size="12" font-weight="600" fill="currentColor" opacity=".78">sdmTMB, direct ERS only</text>
+            <text x="678" y="458" font-size="10.5" fill="currentColor" opacity=".6">2011&ndash;2025 &middot; model selection, CV,</text>
+            <text x="678" y="473" font-size="10.5" fill="currentColor" opacity=".6">mesh and domain tests &middot; supporting</text>
+          </g>
+          <g>
+            <rect x="926" y="418" width="160" height="66" rx="2" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
+            <text x="938" y="440" font-size="12" font-weight="600" fill="currentColor" opacity=".72">Gillnet effort</text>
+            <text x="938" y="458" font-size="10.5" fill="currentColor" opacity=".55">elasticity 0.08</text>
+            <text x="938" y="473" font-size="10.5" fill="currentColor" opacity=".55">no index (doc 7)</text>
+          </g>
+        </g>
+
+        <g stroke="currentColor" fill="none" opacity=".22" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#ar)">
+          <path d="M870 174 L870 190 L1104 190 L1104 451 L1088 451"/>
+        </g>
+        <text x="1040" y="186" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" opacity=".4">gillnet</text>
+
+        <g fill="none" class="c-rust" marker-end="url(#ar-r)" stroke-width="1.6">
+          <path d="M378 368 L398 368"/>
+          <path d="M378 380 L388 380 L388 316 L790 316 L790 330"/>
+        </g>
+
+        <!-- LEVEL 4 : OUTCOME -->
+        <g fill="none" class="c-rust" marker-end="url(#ar-r)" stroke-width="2">
+          <path d="M790 406 L790 412 L652 412 L652 500 L620 500 L620 534"/>
+        </g>
+        <g fill="none" class="c-plum" marker-end="url(#ar)" stroke-width="1.8" style="color:var(--plum)">
+          <path d="M404 406 L404 412 L390 412 L390 500 L430 500 L430 534"/>
+        </g>
+        <g stroke="currentColor" fill="none" opacity=".3" marker-end="url(#ar)" stroke-width="1" stroke-dasharray="3 3">
+          <path d="M522 484 L522 516 L900 516 L900 534"/>
+        </g>
+
+        <g font-family="IBM Plex Sans, sans-serif">
+          <rect x="130" y="534" width="620" height="112" rx="2" class="fill-accent c-rust" stroke-width="2.4"/>
+          <text x="148" y="560" font-size="14" font-weight="600" class="t-rust">Benchmark set &mdash; three 2000&ndash;2025 series</text>
+          <text x="148" y="584" font-size="11" fill="currentColor" opacity=".86">A &nbsp;sdmTMB, core-fleet splice &middot; primary (A28: vessels &ge; 28 m, alternative)</text>
+          <text x="148" y="604" font-size="11" fill="currentColor" opacity=".86">B &nbsp;sdmTMB, census splice &middot; tests the choice of vessels after 2011</text>
+          <text x="148" y="624" font-size="11" fill="currentColor" opacity=".86">C &nbsp;Tweedie GLMM + DPC, census splice &middot; tests the need for a spatial model</text>
+        </g>
+        <g font-family="IBM Plex Sans, sans-serif">
+          <rect x="772" y="534" width="314" height="112" rx="2" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>
+          <text x="786" y="560" font-size="12" font-weight="600" fill="currentColor" opacity=".72">Reference &amp; not proposed</text>
+          <text x="786" y="582" font-size="10.5" fill="currentColor" opacity=".6">2025 trial &mdash; comparison line only</text>
+          <text x="786" y="600" font-size="10.5" fill="currentColor" opacity=".6">ERS-only sdmTMB &mdash; 2011&ndash; only</text>
+          <text x="786" y="618" font-size="10.5" fill="currentColor" opacity=".6">tinyVAST &middot; no-targeting Tweedie</text>
+          <text x="786" y="636" font-size="10.5" fill="currentColor" opacity=".6">positive-only sdmTMB &middot; gillnet</text>
+        </g>
+
+        <g fill="none" class="c-rust" marker-end="url(#ar-r)" stroke-width="2" stroke-dasharray="5 4">
+          <path d="M440 646 L440 690"/>
+        </g>
+        <g font-family="IBM Plex Sans, sans-serif">
+          <rect x="130" y="690" width="620" height="56" rx="2" fill="none" class="c-rust" stroke-width="1.6"/>
+          <text x="148" y="713" font-size="12.5" font-weight="600" class="t-rust">WGDEEP benchmark &mdash; surplus-production assessment</text>
+          <text x="148" y="732" font-size="10.5" fill="currentColor" opacity=".72">each series run as the commercial index; one of two abundance indices</text>
+        </g>
+        <g font-family="IBM Plex Sans, sans-serif">
+          <rect x="772" y="690" width="314" height="56" rx="2" fill="none" stroke="currentColor" stroke-width="1" opacity=".4"/>
+          <text x="786" y="713" font-size="12" font-weight="600" fill="currentColor" opacity=".72">Survey biomass index</text>
+          <text x="786" y="732" font-size="10.5" fill="currentColor" opacity=".55">external &middot; ends 2024</text>
+        </g>
+        <g stroke="currentColor" fill="none" opacity=".28" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#ar)">
+          <path d="M920 690 L920 668 L758 668 L758 650"/>
+        </g>
+        <text x="800" y="680" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" opacity=".45">consistency check</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span class="sw-rust"><i class="swatch"></i> primary route (A, B)</span>
+      <span class="sw-plum"><i class="swatch"></i> alternative model class (C)</span>
+      <span class="sw-ink"><i class="swatch"></i> supporting / contextual</span>
+      <span class="sw-ink"><i class="swatch sw-dash"></i> reference, not proposed or negative</span>
+    </div>
+    <figcaption>
+      The pipeline in four levels. All three proposed series start from the same composition
+      matrix, because the firmest result in the project is that a zero-inclusive longline index
+      for ling needs a targeting covariate. Two of them use the cooperating-vessel station files for
+      2000&ndash;2010, which keep the stations without ling and the catch of every species; the
+      Ling &gt;30% subset of those vessels does neither; it is the basis of the official GLM index and of the 2025 trial.
+    </figcaption>
+  </figure>
+</section>
+
+<section class="wrap">
+  <h2><span class="h2-num">Recommendation</span>What to deliver for the benchmark</h2>
+  <p class="lede">
+    The weighting follows the brief: <strong>a consistent index that combines the old and the
+    new data is a high priority</strong>. That rules out the series that cover 2011&ndash;2025
+    only, however well they are specified, and makes the behavior at the 2010/2011 join the
+    first criterion. For ling every earlier combined candidate departs in 2010 and none shifts in level between 2009 and 2011 (the main index: 1.4&times; the typical two-year change), so the join does not separate them and the frame match decides. Fit, cross-validation and agreement with the survey come after it.
+  </p>
+
+  <div class="cand lead">
+    <div class="cand-h">
+      <h3>Main &middot; sdmTMB census splice, GEBCO depth, no composition axes</h3>
+      <span class="cand-rank">proposed main index (6 Dec 2026)</span>
+    </div>
+    <p>
+      One spatio-temporal model fitted to every census set within 50 km of the prediction grid: the cooperating-vessel station files (2000&ndash;2010) and all direct-ERS longliners of at least 15 m (2011&ndash;2025), including sets without composition scores (39&nbsp;851 sets, 155 vessels). Tweedie response including the zero sets, log(hooks) offset, a year effect, a seasonal smooth, a smooth of GEBCO depth, vessel and vessel &times; year random intercepts (one id per vessel in both eras), a spatial and an IID spatio-temporal field on the fine mesh. The index is integrated over the fixed grid with the vessel effect at zero.
+    </p>
+    <div class="for-against">
+      <div>
+        <span class="fa-h">In favor</span>
+        <ul>
+          <li>No selection on the indexed species after 2011: every census set is used</li>
+          <li>The composition axes are left out because in 2010 they respond to incomplete records: cod is recorded on <strong>35%</strong> of the 2010 sets against 76% in the other years, and the axes read this as a change in targeting</li>
+          <li>Step at the join: <strong>0.2&times;</strong> the typical annual change, 1.4&times; the typical two-year change (alternative: 1.5&times; and 1.2&times;)</li>
+          <li>Agreement with the survey over 2000&ndash;2024: <strong>0.59</strong> (0.49 before 2011, &minus;0.09 from 2011; alternative 0.59)</li>
+          <li>Depth is the largest habitat effect; sediment and temperature add little on top of it (doc 5, &ldquo;Habitat covariates&rdquo;). All sanity checks pass</li>
+        </ul>
+      </div>
+      <div>
+        <span class="fa-h">Against / outstanding</span>
+        <ul>
+          <li>Less precise: median CV <strong>0.131</strong> against 0.071 with the axes. That gain is real only if the axes measure targeting, which cannot be tested from the same catch</li>
+          <li>The frame changes at the join, as for B below; this was the reason A was preferred earlier</li>
+          <li>A fleet-wide change of tactics in one year cannot be separated from abundance without a covariate such as the axes</li>
+        </ul>
+      </div>
+    </div>
+    <p><strong>Alternative B_main_pc.</strong> The same model with smooths of PC1&ndash;PC4, on the 39&nbsp;749 sets with composition scores. Outside 2010 it differs from the main index by at most 4%; in 2010 it is 9% higher. It goes to the assessment as a sensitivity: if the outcome depends on which is used, the treatment of targeting is the key uncertainty.</p>
+    <p class="file">Ling_benchmark_indices.csv, series B_main (alternative B_main_pc) &middot; R/env_covariates.R, R/pc_assessment.R &middot; 5_cpue_sdm_indices.qmd, &ldquo;The main index&rdquo; &middot; PC assessment report: tusk project, docs/pc_assessment_2026-12/</p>
+  </div>
+
+  <div class="cand">
+    <div class="cand-h">
+      <h3>A &middot; sdmTMB, cooperating-vessel files / core-fleet splice</h3>
+      <span class="cand-rank">earlier primary candidate</span>
+    </div>
+    <p>
+      One spatio-temporal model fitted to the cooperating-vessel station files (2000&ndash;2010, 66
+      vessels, 11&nbsp;869 sets) and to the direct-ERS core fleet (2011&ndash;2025, 34 vessels, 13&nbsp;971 sets:
+      vessels that caught ling on at least 35% of their sets, or tusk on at least 65%, over the whole direct-ERS era). Tweedie
+      response including the zero sets, log(hooks) offset, a year effect, a seasonal smooth,
+      smooths of composition axes PC1&ndash;PC3 and of GEBCO depth, a linear PC4, vessel and vessel &times; year random intercepts (one id per vessel in
+      both eras), a spatial and an AR1 spatio-temporal field. The index is integrated over a
+      fixed grid of 477 supported 20&nbsp;km cells, with the vessel effect at zero.
+    </p>
+    <div class="for-against">
+      <div>
+        <span class="fa-h">In favor</span>
+        <ul>
+          <li>The two halves describe the same kind of fleet: in the model frame the share of sets without ling is <strong>0.12</strong> after 2011 against <strong>0.12</strong> before (census: 0.14); over all longline sets the core-fleet rule moves it from 0.74 to 0.52 against 0.53 before 2011 (doc 4)</li>
+          <li>No shift in level at the join: the 2009&ndash;2011 change is <strong>0.7&times;</strong> the typical two-year change. The 2010&ndash;2011 change is 1.5&times; a typical year, so the excess sits in 2010 (9 cooperating vessels)</li>
+          <li>Agreement with the survey over 2000&ndash;2024 as good as B's (<strong>0.59</strong>, as B; 0.52 before 2011, &minus;0.02 from 2011)</li>
+          <li>The vessel and vessel &times; year intercepts improve the fit by 1&nbsp;491 AIC units on identical records and mesh; residuals near uniform (KS D 0.032, dispersion 1.00, zeros observed/simulated 1.01). Delta-gamma and delta-lognormal likelihoods are 815&ndash;2&nbsp;372 AIC units worse, and an IID instead of an AR1 field 128 units worse with the same index</li>
+          <li>Bias-corrected annual standard errors (median CV 0.104); the correction moves no year by more than 1.2%</li>
+        </ul>
+      </div>
+      <div>
+        <span class="fa-h">Against / outstanding</span>
+        <ul>
+          <li>Most post-2011 vessels are selected on how often they catch ling: selection on the indexed quantity. Vessels that stay on ling may hold their catch rates while the stock declines (hyperstability). This has not been tested.</li>
+          <li>Fewer records: 13&nbsp;971 direct-ERS sets instead of 27&nbsp;880</li>
+          <li>The common vessel effect raises the one-year step slightly (1.2&times; without the vessel terms, 1.5&times; with them) and assumes a vessel's catchability did not change with the recording system. Only 12 core-fleet vessels fish on both sides of the join (2 of them in both 2010 and 2011), and AIC prefers ids kept separate by era by 17 units (A_sep: 2.4&times;, two-year 1.4&times;)</li>
+        </ul>
+      </div>
+    </div>
+    <p><strong>Alternative A28.</strong> The same model, core-fleet rule and grid, with only the vessels of known length of at least 28&nbsp;m (20&nbsp;231 sets, 58 vessels). It correlates 1.00 with A before 2011 and 0.85 from 2011 and differs from it by at most 0.17 index units; 2010&ndash;2011 change 0.2&times; a typical year, 2009&ndash;2011 0.0&times;, the only combined series without an excess in 2010; median CV 0.117, sdmTMB sanity checks passed. The vessels under 15&nbsp;m that report since 2022 change A by at most 0.06, but on their own they do not follow A over 2022&ndash;2025 (r &minus;0.09; four years, standard error about twice A's, and a simpler model, because A's specification failed sdmTMB's sanity checks on these sets) (5_cpue_sdm_indices.qmd, &ldquo;Vessel size in the combined series&rdquo;).</p>
+    <p class="file">Ling_benchmark_indices.csv, series A (alternative A28, sensitivity A_sep) &middot; 5_cpue_sdm_indices.qmd &middot; R/vessel_re_test.R, R/vessel_size_test.R, R/benchmark_indices.R</p>
+  </div>
+
+  <div class="cand second">
+    <div class="cand-h">
+      <h3>B &middot; sdmTMB, cooperating-vessel files / census splice</h3>
+      <span class="cand-rank">sensitivity: vessels after 2011</span>
+    </div>
+    <p>
+      The identical model and grid, with all direct-ERS vessels of at least 15 m after 2011
+      (27&nbsp;880 sets, 120 vessels). The difference between A and B is the choice the data cannot
+      make: whether the ling-oriented fleet or the whole longline census represents the stock
+      after 2011.
+    </p>
+    <div class="for-against">
+      <div>
+        <span class="fa-h">In favor</span>
+        <ul>
+          <li>No selection on ling; uses every set within 50 km of the domain</li>
+          <li>Smallest one-year step of A, B and C: 1.1&times; the typical annual change, but the largest two-year change (1.2&times;)</li>
+          <li>32 vessels fish on both sides of the join (9 of them in both 2010 and 2011), so the common vessel effect is better anchored than in A; the vessel and vessel &times; year intercepts improve the fit by 3&nbsp;070 AIC units</li>
+          <li>Within direct ERS it follows the separately fitted direct-ERS model D2 (r 1.00)</li>
+        </ul>
+      </div>
+      <div>
+        <span class="fa-h">Against</span>
+        <ul>
+          <li>The frame changes at the join: 66 &rarr; 120 vessels, 0.12 &rarr; 0.14 sets without ling in the model frame (0.53 &rarr; 0.74 over all longline sets)</li>
+          <li>Within direct ERS it does not follow the survey (r &minus;0.09)</li>
+          <li>With vessel ids kept separate by era the step is 3.8&times; and the two-year change 2.3&times; (sensitivity B_sep), so this series depends more on the vessel assumption than A</li>
+          <li>It agrees with A before 2011 (r 1.00) and less closely after (0.78)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="file">Ling_benchmark_indices.csv, series B (sensitivity B_sep)</p>
+  </div>
+
+  <div class="cand third">
+    <div class="cand-h">
+      <h3>C &middot; Zero-inclusive Tweedie GLMM with DPC targeting, census splice</h3>
+      <span class="cand-rank">sensitivity: model class</span>
+    </div>
+    <p>
+      The non-spatial counterpart from doc 4: catch ~ fYear + ns(jday, 3) + ns(PC1, 3) +
+      ns(PC2, 3) + (1 | vessel) + offset(log(hooks)), Tweedie, glmmTMB, fitted to
+      115&nbsp;617 sets (cooperating-vessel station files to 2010, direct ERS after). It shows what the index
+      looks like without a spatial field and with a vessel effect.
+    </p>
+    <div class="for-against">
+      <div>
+        <span class="fa-h">In favor</span>
+        <ul>
+          <li>Targeting is worth 94&nbsp;745 AIC; the same model without it runs against the survey (r &minus;0.11 &rarr; 0.68)</li>
+          <li>The best survey agreement of the combined series, also within direct ERS (0.44)</li>
+          <li>Simple and fast; year, season, vessel and offset as in the earlier worksheet series, with the targeting term added</li>
+        </ul>
+      </div>
+      <div>
+        <span class="fa-h">Against / outstanding</span>
+        <ul>
+          <li>The largest one-year step (3.1&times;), confined to 2010 (two-year 0.0&times;)</li>
+          <li>Agrees only moderately with A after 2011 (r 0.52; B 0.71)</li>
+          <li>Its standard error (median CV 0.134, from the fixed-effect covariance) is almost the same in every year. It includes the uncertainty of the terms common to all years, so it overstates the uncertainty of the relative index and is not comparable with the sdmTMB CVs</li>
+        </ul>
+      </div>
+    </div>
+    <p class="file">Ling_benchmark_indices.csv, series C (tweedie_dpc) &middot; 4_cpue_indices.qmd</p>
+  </div>
+
+  <div class="cand split">
+    <div class="cand-h">
+      <h3>D &middot; sdmTMB split: cooperating-vessel files and direct ERS as two series</h3>
+      <span class="cand-rank">lower priority: no join</span>
+    </div>
+    <p>
+      The same model, mesh and grid as A and B (vessel effect within each era), fitted separately to the cooperating-vessel
+      data (D1, 2000&ndash;2010, 11&nbsp;869 sets) and to the direct-ERS census (D2,
+      2011&ndash;2025, 27&nbsp;880 sets), each scaled to its own mean. In the assessment the two
+      get separate catchabilities, so the model, not the index, decides how the eras link.
+    </p>
+    <div class="for-against">
+      <div>
+        <span class="fa-h">In favor</span>
+        <ul>
+          <li>Makes no assumption that the two sources measure the same thing, and leaves 2010 to the cooperating-vessel series alone</li>
+          <li>Within each era it is almost the splice: D1 correlates 1.00 with A and B before 2011; D2 1.00 with B from 2011</li>
+          <li>Bias-corrected CV 0.101 (D1) and 0.072 (D2)</li>
+        </ul>
+      </div>
+      <div>
+        <span class="fa-h">Against</span>
+        <ul>
+          <li>Gives up the high-priority goal: the 2000&ndash;2010 level relative to today is not informed by the index, and each series is short (11 and 15 years)</li>
+          <li>D2 is the census frame, and it does not follow the survey over 2011&ndash;2024 (r &minus;0.14)</li>
+        </ul>
+      </div>
+    </div>
+    <p class="file">Ling_benchmark_indices.csv, series D1 and D2</p>
+  </div>
+
+  <div class="cand split">
+    <div class="cand-h">
+      <h3>E &middot; Tweedie GLMM + DPC split: cooperating-vessel files and direct ERS as two series</h3>
+      <span class="cand-rank">lower priority: no join</span>
+    </div>
+    <p>
+      The model of C, fitted separately to each source (tweedie_line,
+      tweedie_ers in doc 4). It is the non-spatial counterpart of D.
+    </p>
+    <div class="for-against">
+      <div>
+        <span class="fa-h">In favor</span>
+        <ul>
+          <li>Leaves the link between the eras to the assessment, as D does</li>
+          <li>E2 correlates 0.44 with the survey over 2011&ndash;2024; E1 0.24 before 2011</li>
+        </ul>
+      </div>
+      <div>
+        <span class="fa-h">Against</span>
+        <ul>
+          <li>Short series and no join, as for D</li>
+          <li>Within direct ERS it agrees only moderately with the spatial model on the same sets (E2 vs D2: r 0.64)</li>
+          <li>Widest intervals of all series (median CV 0.075 and 0.179), with the same caveat as for C</li>
+        </ul>
+      </div>
+    </div>
+    <p class="file">Ling_benchmark_indices.csv, series E1 and E2 &middot; 4_cpue_indices.qmd</p>
+  </div>
+
+  <div class="note">
+    <p class="note-h">Why A was ranked first until 6 Dec 2026, and what that rests on</p>
+    <p><em>Superseded by the main index above. The argument below is kept as the record of the earlier ranking; the join and frame questions it discusses apply to the main index as they do to B.</em></p>
+    <p>
+      Source is a deterministic function of year, so no model fitted to these data can separate
+      a change in abundance at the 2010/2011 join from a change in how the fishery was
+      recorded. For ling A, B and C move more from 2010 to 2011 than in a typical year
+      (A 1.5&times;, B 1.1&times;, C 3.1&times;; A28 0.2&times;), and from 2009 to 2011 by no more than about a typical two-year change (0.7, 1.2, 0.0 and 0.0&times;).
+      The departure is a single year: 2010 rests on 9 cooperating vessels with an atypical catch composition, and in a screen of 14 configurations its index ranged from 1.04 to 1.30 of the mean on identical 2010 records.
+      Minimizing the step by choosing a configuration was rejected as selection on the diagnostic. The step therefore cannot rank the candidates. What can be
+      done is to make the halves describe the same fishery. The core fleet does this on the statistic
+      the frame change acts on (the share of sets without ling), and the spatial model integrates
+      over the same fixed cells in both eras. A is the only series that does both.
+    </p>
+    <p>
+      The vessel terms improve every sdmTMB fit. For ling they do not smooth the join: A without them steps 1.2&times;, with common ids 1.5&times;, with separate ids 2.4&times;; B 1.5, 1.1 and 3.8&times;.
+    </p>
+    <p>
+      A and B are near-identical before 2011 (r 1.00) and less close within direct ERS (0.78). The benchmark should
+      still run both. If the assessment outcome depends on the choice between them, the
+      choice of vessels is the key uncertainty and should be reported as such, not settled
+      by picking one series.
+    </p>
+    <p>
+      D and E are worth a run because they test the splice itself, and for ling they also keep 2010 out of the link between the eras: if the assessment fits A
+      and D equally well but estimates a different stock trend, the trend depends on how the
+      join is handled. They rank below because they drop the information the old data give
+      about the level before 2011.
+    </p>
+  </div>
+
+  <h3>The candidates side by side</h3>
+  <div class="tablewrap wide">
+    <table>
+      <thead>
+        <tr><th>Series</th><th>Span</th><th class="num">Step 2010&ndash;11</th><th class="num">Step 2009&ndash;11</th><th class="num">r survey 2000&ndash;24</th><th class="num">before 2011</th><th class="num">from 2011</th><th class="num">median CV</th></tr>
+      </thead>
+      <tbody>
+        <tr class="pick"><td>Main &middot; census splice, depth, no PCs (B_main)</td><td>2000&ndash;2025</td><td class="num">0.2</td><td class="num">1.4</td><td class="num">0.59</td><td class="num">0.49</td><td class="num">&minus;0.09</td><td class="num">0.131</td></tr>
+        <tr><td>Alternative &middot; main with PC1&ndash;PC4 (B_main_pc)</td><td>2000&ndash;2025</td><td class="num">1.5</td><td class="num">1.2</td><td class="num">0.59</td><td class="num">0.52</td><td class="num">&minus;0.10</td><td class="num">0.071</td></tr>
+        <tr><td>A &middot; sdmTMB core-fleet splice</td><td>2000&ndash;2025</td><td class="num">1.5</td><td class="num">0.7</td><td class="num">0.59</td><td class="num">0.52</td><td class="num">&minus;0.02</td><td class="num">0.104</td></tr>
+        <tr><td>A28 &middot; A, vessels &ge; 28 m (alternative)</td><td>2000&ndash;2025</td><td class="num">0.2</td><td class="num">0.0</td><td class="num">0.68</td><td class="num">0.50</td><td class="num">0.27</td><td class="num">0.117</td></tr>
+        <tr><td>B &middot; sdmTMB census splice</td><td>2000&ndash;2025</td><td class="num">1.1</td><td class="num">1.2</td><td class="num">0.59</td><td class="num">0.51</td><td class="num">&minus;0.09</td><td class="num">0.070</td></tr>
+        <tr><td>C &middot; Tweedie GLMM + DPC, census</td><td>2000&ndash;2025</td><td class="num">3.1</td><td class="num">0.0</td><td class="num">0.68</td><td class="num">0.17</td><td class="num">0.44</td><td class="num">0.134</td></tr>
+        <tr><td>D &middot; sdmTMB split (D1 / D2)</td><td>two series</td><td class="num">free</td><td class="num">free</td><td class="num">&ndash;</td><td class="num">0.50</td><td class="num">&minus;0.14</td><td class="num">0.101 / 0.072</td></tr>
+        <tr><td>E &middot; Tweedie GLMM + DPC split (E1 / E2)</td><td>two series</td><td class="num">free</td><td class="num">free</td><td class="num">&ndash;</td><td class="num">0.24</td><td class="num">0.44</td><td class="num">0.075 / 0.179</td></tr>
+        <tr class="dim"><td>A, vessel ids separate by era (A_sep)</td><td>2000&ndash;2025</td><td class="num">2.4</td><td class="num">1.4</td><td class="num">0.55</td><td class="num">0.54</td><td class="num">0.02</td><td class="num">0.107</td></tr>
+        <tr class="dim"><td>B, vessel ids separate by era (B_sep)</td><td>2000&ndash;2025</td><td class="num">3.8</td><td class="num">2.3</td><td class="num">0.49</td><td class="num">0.54</td><td class="num">&minus;0.10</td><td class="num">0.071</td></tr>
+        <tr class="dim"><td>A, no vessel effect</td><td>2000&ndash;2025</td><td class="num">1.2</td><td class="num">0.2</td><td class="num">0.66</td><td class="num">0.50</td><td class="num">0.28</td><td class="num">&ndash;</td></tr>
+        <tr class="dim"><td>B, no vessel effect</td><td>2000&ndash;2025</td><td class="num">1.5</td><td class="num">0.4</td><td class="num">0.66</td><td class="num">0.47</td><td class="num">0.26</td><td class="num">&ndash;</td></tr>
+        <tr class="dim"><td>Tweedie GLMM + DPC, core fleet</td><td>2000&ndash;2025</td><td class="num">2.5</td><td class="num">0.1</td><td class="num">0.70</td><td class="num">0.21</td><td class="num">0.45</td><td class="num">&ndash;</td></tr>
+        <tr class="dim"><td>Tweedie GLMM, no targeting</td><td>2000&ndash;2025</td><td class="num">6.7</td><td class="num">1.2</td><td class="num">&minus;0.11</td><td class="num">0.48</td><td class="num">&minus;0.23</td><td class="num">&ndash;</td></tr>
+        <tr class="dim"><td>2025 trial, Gamma GLMM (reference)</td><td>2000&ndash;2025</td><td class="num">0.8</td><td class="num">1.9</td><td class="num">0.79</td><td class="num">0.49</td><td class="num">0.55</td><td class="num">&ndash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">
+    Step 2010&ndash;11: absolute change 2010&rarr;2011 divided by the median absolute annual change
+    elsewhere in the same series; step 2009&ndash;11: absolute change 2009&rarr;2011 divided by the median absolute
+    two-year change, leaving out the two pairs that span the join (<code>join_steps()</code>, <code>R/helper_functions.R</code>).
+    A departure confined to 2010 raises the first but not the second; a shift in level between the sources raises both.
+    sdmTMB on the fine mesh, bias-corrected, with vessel and vessel &times; year random intercepts unless stated; &ldquo;free&rdquo;: the split series get separate catchabilities in
+    the assessment. Correlations are over 14 to 25 autocorrelated annual values. Median CV is the standard error of the log index
+    (sdmTMB: bias-corrected <code>get_index()</code>; GLMM: delta method, which includes the
+    terms common to all years). A&ndash;E and A28 from <code>data/indices/Ling_benchmark_indices.csv</code>
+    (<code>R/benchmark_indices.R</code>, 6 Dec 2026, sdmTMB series with depth); the other rows from the cached series.
+  </p>
+
+  <div class="note quiet">
+    <p class="note-h">Why agreement with the survey is a weak criterion here</p>
+    <p>
+      Within direct ERS the survey correlation follows the model class, not the quality of the
+      specification: the spatial series with the vessel terms correlate between &minus;0.14 and 0.27 with the survey over 2011&ndash;2024 (0.26&ndash;0.28 without them), and the GLMMs 0.44 (C, E2), while the GLMM without a targeting term, which doc 4 shows to be mis-specified, correlates &minus;0.23. Over the whole span the positive correlations
+      come largely from the lower level of all series in the early 2000s. The survey is used here as a
+      consistency check, not to rank the series.
+    </p>
+  </div>
+
+  <h3>Before delivery</h3>
+  <ol class="tight">
+    <li><strong>Done on 2&ndash;3 Dec 2026, sdmTMB series refitted with depth on 6 Dec:</strong> A&ndash;E and A28 (sdmTMB with the vessel and vessel &times; year terms; sensitivities A_sep, B_sep) written as one long table (<code>data/indices/Ling_benchmark_indices.csv</code>: series, year, index, 95% interval, SE of the log index, bias-correction flag); the sdmTMB series bias-corrected, which changes no year by more than 1.3%; a delta-method SE for the GLMM series. Convert to the format the assessment reads.</li>
+    <li><strong>Decide which CV the assessment reads for C and E.</strong> The delta-method SE includes the intercept, so it is near-constant (0.13&ndash;0.14 for C) and, unlike the sdmTMB CV, does not vary with the information in each year. A parametric bootstrap of the relative index would give a CV on the same footing.</li>
+    <li><strong>Check 2025.</strong> The series disagree on the last year: from 2024 to 2025 A and A28 rise 9%, B falls 4% and C 16%, all from the same records.</li>
+    <li><strong>Decide how to treat 2010.</strong> It carries the step in every combined series. Options for the benchmark: report it as is, give it a larger CV, or run D, which leaves it to the cooperating-vessel series.</li>
+    <li><strong>The early level</strong> depends on the method (2000 at 0.49&ndash;0.51 of the series mean in A and B, 0.64 in C, 0.66 in the 2025 trial). It enters the trend the assessment reads.</li>
+  </ol>
+</section>
+
+<section class="wrap" style="margin-bottom:1.2rem">
+  <h2><span class="h2-num">Index</span>What the proposed series look like</h2>
+</section>
+<section class="bleed">
+  <figure class="figshell">
+    <div class="figscroll">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="Line chart of four ling CPUE indices, 2000 to 2025, each scaled to its own mean. The sdmTMB core-fleet splice (A) and census splice (B) rise from about 0.4 in 2001 to between 1.1 and 1.5 after 2015. The Tweedie GLMM with targeting (C) and the 2025 trial Gamma GLMM are shown for comparison.">
+        <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="currentColor" opacity=".55">
+          <text x="44" y="269.7" text-anchor="end">0.4</text>
+          <text x="44" y="237.9" text-anchor="end">0.6</text>
+          <text x="44" y="206.1" text-anchor="end">0.8</text>
+          <text x="44" y="174.4" text-anchor="end">1.0</text>
+          <text x="44" y="142.6" text-anchor="end">1.2</text>
+          <text x="44" y="110.9" text-anchor="end">1.4</text>
+          <text x="44" y="79.1" text-anchor="end">1.6</text>
+          <text x="44" y="47.3" text-anchor="end">1.8</text>
+          <text x="54.0" y="312" text-anchor="middle">2000</text>
+          <text x="239.6" y="312" text-anchor="middle">2005</text>
+          <text x="425.2" y="312" text-anchor="middle">2010</text>
+          <text x="610.8" y="312" text-anchor="middle">2015</text>
+          <text x="796.4" y="312" text-anchor="middle">2020</text>
+          <text x="982.0" y="312" text-anchor="middle">2025</text>
+        </g>
+        <g stroke="currentColor" opacity=".1">
+          <line x1="54" y1="266.2" x2="982" y2="266.2"/>
+          <line x1="54" y1="234.4" x2="982" y2="234.4"/>
+          <line x1="54" y1="202.6" x2="982" y2="202.6"/>
+          <line x1="54" y1="139.1" x2="982" y2="139.1"/>
+          <line x1="54" y1="107.4" x2="982" y2="107.4"/>
+          <line x1="54" y1="75.6" x2="982" y2="75.6"/>
+          <line x1="54" y1="43.8" x2="982" y2="43.8"/>
+        </g>
+        <line x1="54" y1="170.9" x2="982" y2="170.9" stroke="currentColor" opacity=".28"/>
+        <line x1="443.8" y1="20" x2="443.8" y2="290" stroke="currentColor" opacity=".35" stroke-dasharray="4 4"/>
+        <text x="449" y="30" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" opacity=".55">cooperating-vessel files | direct ERS</text>
+        <path class="band" style="fill:var(--ink)" d="M54.0 226.4 L91.1 247.8 L128.2 214.3 L165.4 208.7 L202.5 176.5 L239.6 153.6 L276.7 152.2 L313.8 112.8 L351.0 122.2 L388.1 71.9 L425.2 100.0 L462.3 124.0 L499.4 144.8 L536.6 126.2 L573.7 77.0 L610.8 100.1 L647.9 106.1 L685.0 75.4 L722.2 51.4 L759.3 88.0 L796.4 100.6 L833.5 70.7 L870.6 80.5 L907.8 82.0 L944.9 97.6 L982.0 97.8 L982.0 191.9 L944.9 190.1 L907.8 179.8 L870.6 178.5 L833.5 173.0 L796.4 190.3 L759.3 181.4 L722.2 161.2 L685.0 178.1 L647.9 193.7 L610.8 189.0 L573.7 175.2 L536.6 205.8 L499.4 216.0 L462.3 202.4 L425.2 209.9 L388.1 193.5 L351.0 209.7 L313.8 202.4 L276.7 230.2 L239.6 229.2 L202.5 241.3 L165.4 258.2 L128.2 261.3 L91.1 280.8 L54.0 268.7 Z"/>
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path class="c-mute" stroke-width="1.4" stroke-dasharray="5 4" opacity=".8" d="M54.0 224.8 L91.1 233.1 L128.2 237.3 L165.4 233.5 L202.5 214.9 L239.6 195.2 L276.7 199.6 L313.8 197.8 L351.0 187.7 L388.1 183.9 L425.2 164.5 L462.3 152.9 L499.4 164.6 L536.6 143.1 L573.7 117.1 L610.8 131.2 L647.9 133.4 L685.0 95.3 L722.2 115.1 L759.3 143.6 L796.4 159.1 L833.5 141.2 L870.6 156.8 L907.8 158.0 L944.9 172.3 L982.0 186.9"/>
+          <path class="c-plum" stroke-width="1.8" stroke-dasharray="1.5 3.5" d="M54.0 227.6 L91.1 242.1 L128.2 245.5 L165.4 214.7 L202.5 200.4 L239.6 174.4 L276.7 180.7 L313.8 178.3 L351.0 167.9 L388.1 172.9 L425.2 219.1 L462.3 172.6 L499.4 181.0 L536.6 154.1 L573.7 99.7 L610.8 134.1 L647.9 149.9 L685.0 111.0 L722.2 105.7 L759.3 150.4 L796.4 173.2 L833.5 149.1 L870.6 150.1 L907.8 154.9 L944.9 152.5 L982.0 181.2"/>
+          <path class="c-teal" stroke-width="1.9" d="M54.0 249.0 L91.1 267.4 L128.2 244.0 L165.4 238.4 L202.5 214.1 L239.6 193.5 L276.7 191.2 L313.8 169.3 L351.0 171.9 L388.1 145.4 L425.2 153.0 L462.3 169.0 L499.4 183.7 L536.6 168.1 L573.7 136.5 L610.8 150.4 L647.9 153.1 L685.0 130.0 L722.2 116.9 L759.3 147.1 L796.4 156.9 L833.5 132.3 L870.6 136.8 L907.8 138.3 L944.9 139.8 L982.0 147.1"/>
+          <path class="c-rust" stroke-width="1.9" d="M54.0 252.4 L91.1 269.6 L128.2 246.2 L165.4 241.4 L202.5 214.6 L239.6 195.3 L276.7 194.9 L313.8 175.5 L351.0 173.9 L388.1 150.9 L425.2 143.4 L462.3 167.1 L499.4 174.7 L536.6 161.7 L573.7 155.1 L610.8 160.0 L647.9 145.0 L685.0 96.5 L722.2 111.7 L759.3 162.4 L796.4 172.6 L833.5 143.1 L870.6 121.8 L907.8 137.8 L944.9 145.7 L982.0 129.6"/>
+          <path stroke="var(--ink)" stroke-width="2.8" d="M54.0 250.3 L91.1 266.4 L128.2 240.9 L165.4 236.7 L202.5 213.4 L239.6 196.7 L276.7 196.8 L313.8 163.6 L351.0 171.9 L388.1 142.3 L425.2 163.8 L462.3 167.9 L499.4 184.7 L536.6 170.9 L573.7 132.1 L610.8 149.9 L647.9 155.3 L685.0 133.3 L722.2 113.1 L759.3 140.4 L796.4 151.0 L833.5 128.3 L870.6 135.6 L907.8 137.0 L944.9 149.7 L982.0 150.9"/>
+        </g>
+        <text x="14" y="160" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" opacity=".55" transform="rotate(-90 14 160)" text-anchor="middle">index / series mean</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span style="color:var(--ink)"><i class="swatch" style="border-top-width:3px"></i> Main &middot; census splice, depth, no PCs (95% interval shaded)</span>
+      <span class="sw-rust"><i class="swatch"></i> A &middot; sdmTMB core-fleet splice</span>
+      <span class="sw-teal"><i class="swatch"></i> B &middot; sdmTMB census splice</span>
+      <span class="sw-plum"><i class="swatch sw-dot"></i> C &middot; Tweedie GLMM + DPC</span>
+      <span class="sw-ink"><i class="swatch sw-dash"></i> 2025 trial (reference)</span>
+    </div>
+    <figcaption>
+      Each series scaled to its own mean over 2000&ndash;2025; sdmTMB series on the fine mesh
+      (150 k-means centers), bias-corrected. The band is the 95% interval for the main index (census splice, depth, no PCs; IID field). A and B
+      correlate 0.97 over the whole span and 0.78 from 2011; C correlates 0.80 with A and 0.85 with B.
+      A28 is not drawn: it differs from A by at most 0.17 index units.
+    </figcaption>
+  </figure>
+
+  <figure class="figshell" style="margin-top:1.6rem">
+    <div class="figscroll">
+      <svg viewBox="0 0 1000 330" role="img" aria-label="Line chart of the two split ling CPUE candidates. D, the sdmTMB fits to each source, and E, the Tweedie GLMM fits to each source, are drawn as separate 2000 to 2010 and 2011 to 2025 series, each scaled to its own era mean.">
+        <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="currentColor" opacity=".55">
+          <text x="44" y="285.1" text-anchor="end">0.4</text>
+          <text x="44" y="251.3" text-anchor="end">0.6</text>
+          <text x="44" y="217.6" text-anchor="end">0.8</text>
+          <text x="44" y="183.8" text-anchor="end">1.0</text>
+          <text x="44" y="150.1" text-anchor="end">1.2</text>
+          <text x="44" y="116.3" text-anchor="end">1.4</text>
+          <text x="44" y="82.6" text-anchor="end">1.6</text>
+          <text x="44" y="48.8" text-anchor="end">1.8</text>
+          <text x="54.0" y="312" text-anchor="middle">2000</text>
+          <text x="239.6" y="312" text-anchor="middle">2005</text>
+          <text x="425.2" y="312" text-anchor="middle">2010</text>
+          <text x="610.8" y="312" text-anchor="middle">2015</text>
+          <text x="796.4" y="312" text-anchor="middle">2020</text>
+          <text x="982.0" y="312" text-anchor="middle">2025</text>
+        </g>
+        <g stroke="currentColor" opacity=".1">
+          <line x1="54" y1="281.6" x2="982" y2="281.6"/>
+          <line x1="54" y1="247.8" x2="982" y2="247.8"/>
+          <line x1="54" y1="214.1" x2="982" y2="214.1"/>
+          <line x1="54" y1="146.6" x2="982" y2="146.6"/>
+          <line x1="54" y1="112.8" x2="982" y2="112.8"/>
+          <line x1="54" y1="79.1" x2="982" y2="79.1"/>
+          <line x1="54" y1="45.3" x2="982" y2="45.3"/>
+        </g>
+        <line x1="54" y1="180.3" x2="982" y2="180.3" stroke="currentColor" opacity=".28"/>
+        <line x1="443.8" y1="20" x2="443.8" y2="290" stroke="currentColor" opacity=".35" stroke-dasharray="4 4"/>
+        <text x="449" y="30" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" opacity=".55">cooperating-vessel files | direct ERS</text>
+        <path class="band" style="fill:var(--teal)" d="M54.0 229.0 L91.1 253.4 L128.2 214.3 L165.4 207.0 L202.5 149.3 L239.6 117.7 L276.7 118.6 L313.8 97.7 L351.0 93.6 L388.1 37.8 L425.2 32.8 L425.2 163.3 L388.1 158.7 L351.0 177.1 L313.8 174.9 L276.7 200.7 L239.6 195.2 L202.5 214.8 L165.4 249.6 L128.2 253.9 L91.1 280.4 L54.0 264.1 Z"/>
+        <path class="band" style="fill:var(--teal)" d="M462.3 181.6 L499.4 196.3 L536.6 178.5 L573.7 147.6 L610.8 159.2 L647.9 161.8 L685.0 134.7 L722.2 123.3 L759.3 155.6 L796.4 164.0 L833.5 137.9 L870.6 139.6 L907.8 143.4 L944.9 143.9 L982.0 151.2 L982.0 203.5 L944.9 196.1 L907.8 194.4 L870.6 191.1 L833.5 190.5 L796.4 209.3 L759.3 201.4 L722.2 179.6 L685.0 191.3 L647.9 208.3 L610.8 205.1 L573.7 196.2 L536.6 220.4 L499.4 232.4 L462.3 220.2 Z"/>
+        <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+          <path class="c-teal" stroke-width="2.4" d="M54.0 248.1 L91.1 268.0 L128.2 235.8 L165.4 230.2 L202.5 185.3 L239.6 160.4 L276.7 164.2 L313.8 139.8 L351.0 139.4 L388.1 105.6 L425.2 106.7"/>
+          <path class="c-teal" stroke-width="2.4" d="M462.3 202.1 L499.4 215.6 L536.6 200.9 L573.7 173.6 L610.8 183.7 L647.9 186.7 L685.0 165.2 L722.2 153.5 L759.3 180.1 L796.4 188.2 L833.5 166.1 L870.6 167.2 L907.8 170.7 L944.9 171.9 L982.0 179.4"/>
+          <path class="c-plum" stroke-width="1.8" stroke-dasharray="1.5 3.5" d="M54.0 224.6 L91.1 236.8 L128.2 235.4 L165.4 198.5 L202.5 176.5 L239.6 142.2 L276.7 145.0 L313.8 153.0 L351.0 140.9 L388.1 138.8 L425.2 191.8"/>
+          <path class="c-plum" stroke-width="1.8" stroke-dasharray="1.5 3.5" d="M462.3 200.5 L499.4 209.8 L536.6 186.3 L573.7 135.7 L610.8 168.4 L647.9 181.5 L685.0 145.8 L722.2 141.2 L759.3 184.4 L796.4 204.1 L833.5 179.7 L870.6 182.1 L907.8 187.1 L944.9 185.7 L982.0 212.6"/>
+        </g>
+        <text x="14" y="160" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="currentColor" opacity=".55" transform="rotate(-90 14 160)" text-anchor="middle">index / era mean</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span class="sw-teal"><i class="swatch" style="border-top-width:3px"></i> D1 / D2 &middot; sdmTMB split (95% interval shaded)</span>
+      <span class="sw-plum"><i class="swatch sw-dot"></i> E1 / E2 &middot; Tweedie GLMM + DPC split</span>
+    </div>
+    <figcaption>
+      The split alternatives: each source fitted on its own and scaled to its own era mean,
+      so the level of one era says nothing about the other; the gap at the join is
+      deliberate. Before 2011, D1 correlates 1.00 with A and E1 0.99 with C. After
+      2011 the two model classes agree only moderately (D2 vs E2: r 0.64).
+    </figcaption>
+  </figure>
+</section>
+
+
+<section class="wrap">
+  <h2><span class="h2-num">Ruled out</span>What is not proposed, and why</h2>
+  <ul class="tight">
+    <li><strong>The 2025 trial specification.</strong> A positive-only Gamma GLMM, declared-target sets
+    after 2011. Conditioning on a positive catch cannot see the change in encounter rate that
+    carries the frame shift, and the declared-target filter discards 78% of the direct-ERS sets
+    that caught ling, on a criterion whose annual share kept ranges from 18% to 29%. Its 2009&ndash;2011 change is 1.9&times; the typical two-year change, the largest of all series compared. Kept as a reference line so the benchmark can
+    see what changed.</li>
+    <li><strong>A direct-ERS series on its own</strong>, including the best-specified ERS-only
+    sdmTMB index (<code>data/indices/Ling_sdm_cpue_index.rds</code>). It is the basis of the
+    model selection, cross-validation, mesh and domain tests, but without a companion series
+    for 2000&ndash;2010 it drops the old data, and it correlates 0.23 with the survey (without a vessel effect).
+    Paired with a cooperating-vessel series it becomes a split candidate (D, E).</li>
+    <li><strong>A zero-inclusive index without a targeting term.</strong> 94&nbsp;745 AIC worse on identical
+    records, negative correlation with the survey (&minus;0.11; &minus;0.23 from 2011), and a step of 6.7&times; the typical
+    annual change.</li>
+    <li><strong>The core fleet in the non-spatial GLMM</strong> (not carried, but not ruled out). It matches the pre-2011 frame on the
+    share of sets without ling (0.52 against 0.53) and behaves like C at the join (2.5&times; one-year, 0.1&times; two-year). It would be to C what A is to B; C keeps the census so that the two sensitivities each change one thing.</li>
+    <li><strong>The tinyVAST joint model.</strong> Fits (two spatial factors, AR1), but only on a
+    3&nbsp;000-set subsample of 92&nbsp;383; annual values carry a median standard error of 15%, and its core-fleet splice changes
+    1.6&times; a typical year at the join. Not a candidate at this scale.</li>
+    <li><strong>A gillnet index.</strong> Catch is almost independent of the reported effort
+    (elasticity 0.077 against 0.89 for longline). At least two recording conventions, 23-fold
+    apart, coexist and drift over the series. This matters more for ling than for tusk: gillnet lands about half the Norwegian catch (52% in 2015&ndash;2025), so the commercial index describes the longline part of the fishery only.</li>
+  </ul>
+</section>
+
+<section class="wrap">
+  <h2><span class="h2-num">Sources</span>What the data can and cannot support</h2>
+  <p>
+    <strong>Hooks set are the only effort measure that spans 2000&ndash;2025</strong>, which is
+    why the index is longline-only and why a series back to 2000 needs a splice. Since the
+    2026 rebuild, the <strong>cooperating-vessel station files</strong> are the pre-2011 source for the
+    candidate indices. They keep the stations without ling (40% of them) and the catch of every
+    species, so the same targeting covariate and the same zero-inclusive response can be used
+    on both sides of the join.
+  </p>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Source</th><th>Years</th><th>Effort</th><th>Bearing on the index</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="src-name">Direct ERS logbooks</td><td>2011&ndash;</td><td>hooks</td><td>Primary after 2011. Haul position, every species, zero sets. Vessels &lt; 15 m enter in 2022&ndash;2023 and are excluded</td></tr>
+        <tr><td class="src-name">Cooperating-vessel station files</td><td>2000&ndash;2010</td><td>hooks</td><td>Pre-2011 source of A, B and C: position, composition and zero stations from a sample of cooperating vessels (66 in the sdmTMB frame). Thin in 2009&ndash;2010 (9 vessels each). Their subset of sets with &gt;30% ling (2000&ndash;2023) is the basis of the official GLM index and the 2025 trial: ling-positive, no zeros, composition or vessel attributes.</td></tr>
+        <tr><td class="src-name">Reference fleet (NMD Biotic)</td><td>2001&ndash;2025</td><td>hooks</td><td>IMR-contracted vessels: position, hooks and the full catch under one programme on both sides of the join. Few vessels; a check on the join (doc 8), not a candidate</td></tr>
+        <tr><td class="src-name">Sales notes (LSS)</td><td>2000&ndash;2025</td><td>none</td><td>Context: landings by gear and fleet; a median 99% of the WGDEEP total</td></tr>
+        <tr><td class="src-name">Aggregated logbooks</td><td>pre-ERS</td><td>hauls, days</td><td>No hook counts, so no catch per hook</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">
+    Auxiliary: GLORYS sea-surface temperature, ICES area polygons with a nearest-feature
+    fill, Norwegian statistical rectangles and main areas, the external survey biomass index
+    (to 2024) and the WGDEEP total catch.
+  </p>
+</section>
+
+<section class="wrap">
+  <h2><span class="h2-num">Workflow</span>Eight documents, run in order</h2>
+  <p class="lede">
+    Each document caches what the next reads. All eight were rendered on the IMR
+    terminal server (Eucleia) from the rebuilt data between 30 November and 2 December 2026, with at least 10 000 hooks per set in every logbook model frame. The
+    fitted models and the reference-fleet extract stay there; the HTML reports, indices and
+    small tables are in the project folder.
+  </p>
+
+  <div class="docs">
+    <div class="doc">
+      <div class="doc-n">1</div>
+      <div><p class="doc-t">Landings</p><p class="doc-f">1_landings_data.qmd</p></div>
+      <p class="doc-b">Sales-note landings by gear, fleet, area, value and product. Longline
+      lands 49% of the Norwegian catch in 2000&ndash;2014 and 42% in 2015&ndash;2025, gillnet 45% and 52%.</p>
+    </div>
+    <div class="doc">
+      <div class="doc-n">2</div>
+      <div><p class="doc-t">Logbooks and effort</p><p class="doc-f">2_logbook_data.qmd</p></div>
+      <p class="doc-b">ERS catch, effort and fleet; the catch&ndash;hooks relationship; the cooperating-vessel station files against the compiled files and per-vessel hook counts across the two effort-bearing sources.</p>
+    </div>
+    <div class="doc">
+      <div class="doc-n">3</div>
+      <div><p class="doc-t">Targeting behavior<span class="tag tag-cand">foundation</span></p><p class="doc-f">3_targeting_behaviour.qmd</p></div>
+      <p class="doc-b">Targeting measured from catch composition instead of a declared target:
+      PCA/DPC, CLARA tactics (CFT), gllvm and a descriptive MARSS dynamic factor analysis, for
+      both eras. Supplies the PC scores all three candidates use. Two fishing tactics (silhouette width 0.39): tusk-led sets catch 62 kg of ling per 1000 hooks, haddock&ndash;cod sets 37.</p>
+    </div>
+    <div class="doc">
+      <div class="doc-n">4</div>
+      <div><p class="doc-t">CPUE indices<span class="tag tag-cand">candidate C</span></p><p class="doc-f">4_cpue_indices.qmd</p></div>
+      <p class="doc-b">The trial reimplementation, effort specification, splice-year and filter sensitivity, the zero-inclusive Tweedie
+      configurations, the core-fleet calibration, the sub-15 m fleet and technological creep.</p>
+    </div>
+    <div class="doc">
+      <div class="doc-n">5</div>
+      <div><p class="doc-t">Spatio-temporal index<span class="tag tag-cand">candidates A, B</span></p><p class="doc-f">5_cpue_sdm_indices.qmd</p></div>
+      <p class="doc-b">sdmTMB with spatial and AR1 fields over a fixed, supported
+      grid. Fixed-effect selection, cross-validation, field structures, mesh resolution and vertex spacing, integration domain, which sets to fit, vessel size in the ERS-era index and in A, and the
+      2000&ndash;2025 splices with and without the core fleet on two meshes.</p>
+    </div>
+    <div class="doc">
+      <div class="doc-n">6</div>
+      <div><p class="doc-t">Joint estimation<span class="tag tag-neg">not a candidate</span></p><p class="doc-f">6_tinyVAST_index.qmd</p></div>
+      <p class="doc-b">A multivariate spatio-temporal factor model in tinyVAST with
+      ling as a modeled species, for both eras and a core-fleet splice. The targeting
+      loadings of a full SDFA are not fitted.</p>
+    </div>
+    <div class="doc">
+      <div class="doc-n">7</div>
+      <div><p class="doc-t">Gillnet<span class="tag tag-neg">negative result</span></p><p class="doc-f">7_gillnet_index.qmd</p></div>
+      <p class="doc-b">Why the logbook effort field for gillnet cannot support a CPUE index, although gillnet lands about half the catch.</p>
+    </div>
+    <div class="doc">
+      <div class="doc-n">8</div>
+      <div><p class="doc-t">Reference fleet<span class="tag tag-neg">check on the join</span></p><p class="doc-f">8_reference_fleet_index.qmd</p></div>
+      <p class="doc-b">A ling longline index from the IMR reference fleet (NMD Biotic, 2001&ndash;2025),
+      one recording programme across the join, with the GLMM and sdmTMB models of the candidates.
+      Three ling longliners (1&ndash;3 a year) and an all-vessel frame of 42 longliners; gillnet only as a GLMM.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2><span class="h2-num">Models</span>What was tested</h2>
+  <div class="tablewrap wide">
+    <table>
+      <thead>
+        <tr><th>Model class</th><th>Variants tested</th><th>Outcome</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Gamma GLMM, positive catch</td><td>worksheet reimplementation; effort as ratio, offset or smooth; splice year; activity filters; experience term; creep deflator; declared target vs CFT vs DPC</td><td>Reproduces the worksheet series; ruled out as an index (frame shift invisible to it)</td></tr>
+        <tr><td>Tweedie GLMM, zero-inclusive</td><td>no targeting vs DPC; fixed-effect ladder (PC1&ndash;PC4, vessel size, engine power, SST, SST anomaly); era-specific vs spliced; three core-fleet rules; sub-15 m treatments</td><td><strong>Candidate C</strong> (DPC, census splice)</td></tr>
+        <tr><td>sdmTMB, direct ERS</td><td>10-model fixed-effect ladder; random and spatial CV; field structures; Tweedie vs Gamma; coarse and fine k-means mesh; cutoff meshes 80&ndash;20 km; integration domains; fitting distances; all vessels vs &ge;15 m vs &ge;28 m</td><td>Supporting: settles the specification of A and B</td></tr>
+        <tr><td>sdmTMB, 2000&ndash;2025</td><td>single-era fits; census and core-fleet splices; coarse and fine mesh; vessel and vessel &times; year random intercepts, common or era-specific vessel ids; delta and IID-field alternatives for A; vessel frames &ge;28 m, all sizes, &lt;15 m only (2022&ndash;)</td><td><strong>Candidates A and B</strong>, alternative A28</td></tr>
+        <tr><td>tinyVAST joint model</td><td>1&ndash;2 factors &times; none / AR1 / IID; fixed-effect ladder incl. vessel; both eras; core-fleet splice</td><td>Feasible only on subsamples; not a candidate</td></tr>
+        <tr><td>Ordinations</td><td>PCA (three transforms, ling in/out), CLARA, gllvm, MARSS DFA</td><td>PCA scores carried forward (gllvm better on a subsample but does not scale)</td></tr>
+        <tr><td>Reference fleet (Biotic)</td><td>ling-vessel and all-vessel frames; Tweedie GLMM with and without DPC; sdmTMB with vessel effect on the candidates&rsquo; grid; gillnet GLMM</td><td>Check on the join, not a candidate (1&ndash;3 ling vessels a year)</td></tr>
+        <tr><td>Gillnet effort</td><td>elasticity by fleet, convention, period; soak time</td><td>No index possible</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2><span class="h2-num">Evidence</span>The findings behind the recommendation</h2>
+
+  <div class="finding">
+    <h3>Zeros and targeting have to be handled together</h3>
+    <p>Over the whole longline fleet, whether a set catches ling depends mainly on what it was
+    fishing for, and fleet composition changes over the years. A zero-inclusive index without a
+    targeting covariate reads that change as abundance. With the composition scores the fit
+    improves by 94&nbsp;745 AIC on identical records, and the survey correlation goes from &minus;0.11
+    to 0.68.</p>
+    <p class="stat"><span>&Delta;AIC <b>94 745</b></span><span>r<sub>survey</sub> <b>&minus;0.11 &rarr; 0.68</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>Targeting is better measured than filtered</h3>
+    <p>The declared-target filter discards 78% of the direct-ERS longline sets that caught
+    ling, and the annual share it keeps ranges from 18% to 29%. On identical records, the ordering of
+    <a href="https://doi.org/10.1016/j.fishres.2012.10.014">Winker et al. (2013)</a> holds:
+    principal-component scores beat cluster tactics, which beat no targeting term, on AIC and
+    on bootstrap prediction error.</p>
+    <p class="stat"><span>DPC over CFT <b>4 666 AIC</b></span><span>CFT over none <b>1 061 AIC</b></span><span>PE<sub>boot</sub> <b>0.91 / 1.29 / 1.36</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>The join is a change of observer, and it binds the series length</h3>
+    <p>Before 2011 a sample of cooperating vessels; from 2011 a census of the longline fleet. In the sdmTMB frame the vessels go from 9 in 2010 to 54 in 2011.
+    The reporting medium changed at the same time
+    (<a href="https://doi.org/10.1016/j.fishres.2014.12.015">Helle et al. 2015</a> note 2010 as a transition year with few handwritten logbooks), and a cooperating-vessel station need not be
+    the same unit as an ERS set. No model can separate these from abundance.</p>
+    <p class="stat"><span>vessels 2010 &rarr; 2011 <b>9 &rarr; 54</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>A, B and C depart in 2010, not between the sources</h3>
+    <p>A, B and C change more from 2010 to 2011 than in a typical year, and from 2009 to 2011 by no more than about a typical two-year change: A 1.5&times; and 0.7&times;, B 1.1&times; and 1.2&times;, C 3.1&times; and 0.0&times;; A28 changes by an ordinary amount in both (0.2&times; and 0.0&times;); the core-fleet GLMM of doc 4 2.5&times; and 0.1&times;. A shift in level between the sources would raise both. In a screen of 14 sdmTMB configurations the 2009&ndash;2011 change was ordinary in all of them, while the 2010 value moved between 1.04 and 1.30 of the mean on identical records: with 9 vessels and an atypical catch composition, 2010 is set by the model.</p>
+    <p class="stat"><span>A <b>1.5&times; / 0.7&times;</b></span><span>B <b>1.1&times; / 1.2&times;</b></span><span>C <b>3.1&times; / 0.0&times;</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>An index without a change of source shows no departure in 2010, but it is thin</h3>
+    <p>The IMR reference fleet records every longline set with hooks, position and full catch
+    composition from 2001 to 2025 under one programme. Fitted with the model of A, its all-vessel index (42 longliners) changes 0.7&times; a typical year from 2010 to 2011 and 0.6&times; from 2009 to 2011, and follows A (r 0.81) and B (0.86); the ling-vessel frame changes 0.8&times; and follows A (0.72). The check is weak for ling: only three ling longliners, 1&ndash;3 a year, a median CV of 0.30 against 0.104 for A, and 22 of the 42 longliners also report to ERS.</p>
+    <p class="stat"><span>step <b>0.7&times; / 0.6&times;</b></span><span>r with A <b>0.81</b></span><span>ling vessels <b>1&ndash;3 a year</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>Position carries a great deal of information, and targeting still adds to it</h3>
+    <p>The spatial and spatio-temporal fields are worth 18&nbsp;805 AIC over a model without them;
+    the composition axes add 2&nbsp;969 on top. PC1&ndash;PC4 beat PC1&ndash;PC2 by 1&nbsp;907 AIC; in cross-validation of the held-out final year they rank first in the random folds and second in the spatial folds, by small margins.</p>
+    <p class="stat"><span>fields <b>18 805 AIC</b></span><span>targeting <b>2 969</b></span><span>PC3&ndash;PC4 <b>1 907</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>The spatial index is stable across meshes</h3>
+    <p>The integration grid is restricted to supported cells (477 cells of 20&nbsp;km for the combined series, in six main areas). On cutoff
+    meshes refined from 80 to 20 km the estimated range is 136&ndash;142 km at 30&ndash;20 km spacing (150&ndash;187 km on the coarser meshes) and AIC improves with every refinement; the index at 30 km correlates 1.00 with the 20 km index, and no year moves by more than 0.03 index units (most in 2016, 0.97&ndash;1.00 times the mean). All five fits pass every <code>sanity()</code> check.</p>
+    <p class="stat"><span>range <b>150 &rarr; 136&ndash;142 km</b></span><span>largest mesh effect <b>2016, 0.03</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>The core fleet matches the old frame, and it is a ling fleet</h3>
+    <p>A direct-ERS vessel is kept if ling is on at least 35% of its sets or tusk on at least 65%, over the whole era.
+    Over all longline sets this moves the share without ling from 0.74 (census, 166 vessels) to 0.52 (44 vessels) against 0.53 before 2011, as close a frame match as any rule in doc 4 achieves. The tusk arm admits vessels on a criterion that never looks at ling, but most of the fleet is still selected on ling: selection on the indexed quantity.</p>
+    <p class="stat"><span>zero share <b>0.74 &rarr; 0.52 (0.53)</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>Vessel size barely moves A, but the small vessels tell a different recent story</h3>
+    <p>Every logbook model frame keeps vessels of 15 m and over and sets of at least 10 000 hooks. Restricting A to vessels of 28 m and over (A28, 20&nbsp;231 sets, 58 vessels) changes it by at most 0.17 index units (r 1.00 before 2011, 0.85 after); adding the vessels under 15 m that report from 2022 changes it by at most 0.06. On their own, the vessels under 15 m (2&nbsp;916 sets, 56 vessels, 2022&ndash;2025) do not follow A (r &minus;0.09), with a standard error of the log index of 0.25 against 0.12 and a simpler model (PC1 and PC2 linear, independent yearly fields) that passes the sanity checks where A's specification did not: four years on a changing set of reporters, a flag rather than evidence.</p>
+    <p class="stat"><span>A28 vs A <b>&le; 0.17</b></span><span>all sizes vs A <b>&le; 0.06</b></span><span>&lt;15 m vs A <b>r &minus;0.09</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>Two fishing tactics differ in ling catch rate, and their mix shifts</h3>
+    <p>Clustering the composition (ling excluded) of the direct-ERS sets that caught ling gives two tactics that overlap rather than separate cleanly (silhouette width 0.39). Tusk-led sets catch 62 kg of ling per 1000 hooks, haddock&ndash;cod sets 37. The tusk-led share rose from 55% of sets in 2011&ndash;2015 to 69% in 2021&ndash;2025; with each tactic's catch rate held fixed, that change of mix alone raises the nominal catch rate by 7%, which a year effect without a targeting term would read as abundance.</p>
+    <p class="stat"><span>catch rate <b>62 vs 37</b></span><span>mix effect <b>+7%</b></span></p>
+  </div>
+
+  <div class="finding">
+    <h3>Catch rises almost proportionally with hooks</h3>
+    <p>The elasticity of longline catch with respect to hooks is 0.84&ndash;0.89 on the direct-ERS records (doc 7), so the log-hooks offset is close to what the data support.</p>
+    <p class="stat"><span>elasticity <b>0.84&ndash;0.89</b></span></p>
+  </div>
+</section>
+
+<section class="wrap">
+  <h2><span class="h2-num">Open</span>Points still under evaluation</h2>
+  <ul class="tight">
+    <li><strong>2010.</strong> It carries the join step of every combined series, rests on 9 cooperating vessels and is set by the model. How the benchmark treats it (as is, down-weighted, or avoided with D) needs a decision.</li>
+    <li><strong>Survey disagreement within direct ERS.</strong> The spatial series with the vessel terms correlate &minus;0.14 to 0.27 with the survey over 2011&ndash;2024 (0.26&ndash;0.28 without them); the GLMMs 0.44. It needs an explanation; neither is known to be the wrong one.</li>
+    <li><strong>The last year.</strong> 2025 rises in A (+9%) and falls in B (&minus;4%) and C (&minus;16%).</li>
+    <li><strong>The early level</strong> (2000&ndash;2004) depends on zero handling, the targeting term and the scaling across the join.</li>
+    <li><strong>Hyperstability of the core fleet</strong> has not been tested.</li>
+    <li><strong>The two model classes disagree after 2011.</strong> On the census sets the spatial fit (D2) and the GLMM (E2) agree only moderately (r 0.64); the splices inherit this (A vs C: 0.52 from 2011).</li>
+    <li><strong>Vessel catchability across the join.</strong> The vessel and vessel &times; year intercepts improve every sdmTMB fit (1&nbsp;491 AIC for A, 3&nbsp;070 for B), but AIC prefers era-specific ids slightly (17 units for A, 16 for B), only 12 core-fleet vessels span the join, and for ling the common ids do not smooth it.</li>
+    <li><strong>sdmTMB sanity checks.</strong> The large standard errors flagged earlier came from the smooth of PC4, whose penalty SD collapsed to zero in every fit; with PC4 as a linear term (&Delta;AIC &minus;2, same index) all combined-series fits pass every check (doc 5).</li>
+    <li><strong>Vessels under 15 m.</strong> Their own index runs against A over 2022&ndash;2025; worth following as the series lengthens.</li>
+    <li><strong>Gillnet</strong> lands about half the catch and has no usable effort; the index covers the longline part of the fishery only.</li>
+  </ul>
+</section>
+
+
+<section class="wrap">
+  <h2><span class="h2-num">References</span>Cited</h2>
+  <ul class="tight refs">
+    <li>Anderson, S. C., Ward, E. J., English, P. A., Barnett, L. A. K., and Thorson, J. T. 2025. sdmTMB: an R package for fast, flexible, and user-friendly generalized linear mixed effects models with spatial and spatiotemporal random fields. Journal of Statistical Software, 115(2). <a href="https://doi.org/10.18637/jss.v115.i02">doi:10.18637/jss.v115.i02</a></li>
+    <li>Helle, K., Pennington, M., Hareide, N.-R., and Fossen, I. 2015. Selecting a subset of the commercial catch data for estimating catch per unit effort series for ling (<em>Molva molva</em> L.). Fisheries Research, 165: 115&ndash;120. <a href="https://doi.org/10.1016/j.fishres.2014.12.015">doi:10.1016/j.fishres.2014.12.015</a></li>
+    <li>Thorson, J. T., Fonner, R., Haltuch, M. A., Ono, K., and Winker, H. 2017. Accounting for spatiotemporal variation and fisher targeting when estimating abundance from multispecies fishery data. Canadian Journal of Fisheries and Aquatic Sciences, 74: 1794&ndash;1807. <a href="https://doi.org/10.1139/cjfas-2015-0598">doi:10.1139/cjfas-2015-0598</a></li>
+    <li>Thorson, J. T., Anderson, S. C., Goddard, P., and Rooper, C. N. 2025. tinyVAST: R package with an expressive interface to specify lagged and simultaneous effects in multivariate spatio-temporal models. Global Ecology and Biogeography, 34: e70035. <a href="https://doi.org/10.1111/geb.70035">doi:10.1111/geb.70035</a></li>
+    <li>Winker, H., Kerwath, S. E., and Attwood, C. G. 2013. Comparison of two approaches to standardize catch-per-unit-effort for targeting behaviour in a multispecies hand-line fishery. Fisheries Research, 139: 118&ndash;131. <a href="https://doi.org/10.1016/j.fishres.2012.10.014">doi:10.1016/j.fishres.2012.10.014</a></li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    ling-ers-index &middot; Northeast Arctic ling, ICES Subareas 1&ndash;2 &middot;
+    Institute of Marine Research &middot; summary rebuilt 2 December 2026, updated 7 December 2026 (replaces the version of 25 August 2026)
+  </div>
+</footer>
+</body>
+</html>
